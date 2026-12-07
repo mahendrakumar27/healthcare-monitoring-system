@@ -46,7 +46,7 @@ For local classroom testing, the application currently has fallback demo credent
 The admin dashboard's alerts are threshold-based demonstrations using manually maintained sample values. They are not connected to hospital inventory systems and must not be interpreted as live operational alerts.
 
 ## Database update note
-Existing SQLite databases are upgraded automatically at startup with medicine alert thresholds, dashboard settings, and admin activity-log tables. Existing facility records are preserved.
+Existing SQLite databases are upgraded automatically at startup with medicine alert thresholds, named medicine inventory, dashboard settings, and admin activity-log tables. Existing facility records are preserved.
 
 ## Reset the sample database
 Stop the app, delete `healthcare.db`, and run `python app.py` again. The database and sample rows will be recreated automatically.
