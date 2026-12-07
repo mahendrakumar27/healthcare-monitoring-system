@@ -9,8 +9,9 @@ A Flask + SQLite prototype with a public directory of government healthcare faci
 - Doctors' phone numbers are not displayed.
 - Modern officials dashboard with facility totals, bed capacity, available/occupied bed summaries, and PHC counts.
 - Search and filter facility records by name, taluka, and facility type.
-- Admin controls for total/available beds and medicine stock, with per-facility medicine warning thresholds.
-- Configurable low-bed warning threshold and simulated bed/medicine stock alerts.
+- Admin controls for total/available beds and per-facility aggregate demo stock counts.
+- Dedicated medicine inventory page to add, update, and delete named medicine stock entries with individual low-stock thresholds.
+- Configurable low-bed warning threshold and simulated bed/medicine stock alerts, including sample low-stock examples.
 - Recent admin activity log for facility, stock, and threshold changes.
 - Existing facility add/edit/delete tools retained.
 - SQLite database created automatically as `healthcare.db`.
