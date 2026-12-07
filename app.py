@@ -47,11 +47,11 @@ DETAIL = '''<div class="detailhead"><div><a href="{{ url_for('home') }}">← Bac
 LOGIN = '''<section class="panel login"><div class="tag">RESTRICTED ACCESS</div><h1>Government officials login</h1><p class="muted">Sign in to manage facility records in this demonstration.</p><form method="post"><label>Username<input name="username" required autocomplete="username"></label><label>Password<input type="password" name="password" required autocomplete="current-password"></label><button class="btn">Sign in</button></form><p class="hint">Demo credentials: <b>admin</b> / <b>admin123</b>. Change these before any deployment.</p></section>'''
 
 OFFICIALS = r'''
-<div class="admin-head"><div><div class="admin-kicker">OFFICIALS PORTAL · RESOURCE CONTROL</div><h1>Admin dashboard</h1><p class="muted">Welcome, {{ username }}. Manage facility directory records and demonstration resources.</p></div><span class="type">DEMO ENVIRONMENT</span></div>
+<div class="admin-head"><div><div class="admin-kicker">OFFICIALS PORTAL · RESOURCE CONTROL</div><h1>Admin dashboard</h1><p class="muted">Welcome, {{ username }}. Manage facility directory records and demonstration resources.</p></div><div class="actions"><a class="btn light" href="{{ url_for('medicine_inventory') }}">Medicine inventory</a><span class="type">DEMO ENVIRONMENT</span></div></div>
 <div class="admin-note"><b>Demo data notice:</b> Bed counts and medicine stock are manually entered sample values, not live hospital inventory. Do not use these figures for real care or emergency decisions.</div>
 <section class="admin-grid"><article class="admin-stat blue"><span class="label">Facilities</span><strong>{{ summary.count }}</strong><small>Listed in directory</small></article><article class="admin-stat green"><span class="label">Total beds</span><strong>{{ summary.total }}</strong><small>Sample capacity</small></article><article class="admin-stat amber"><span class="label">Available beds</span><strong>{{ summary.available }}</strong><small>{{ summary.occupied }} occupied · sample</small></article><article class="admin-stat purple"><span class="label">Primary Health Centres</span><strong>{{ summary.phcs }}</strong><small>PHCs in directory</small></article></section>
 <section class="admin-alerts admin-section"><article class="panel"><div class="admin-section-head"><div><h2>Bed availability alerts</h2><div class="hint">At or below {{ bed_threshold }} available beds</div></div><span class="status-low">{{ bed_alerts|length }} alerts</span></div>{% if bed_alerts %}<div class="alert-list">{% for h in bed_alerts[:6] %}<div class="alert-row"><span><b>{{ h.name }}</b><br><span class="hint">{{ h.taluka }} · {{ h.facility_type }}</span></span><strong>{{ h.available_beds }} / {{ h.total_beds }} beds</strong></div>{% endfor %}</div>{% else %}<div class="alert-ok">No facilities are below the configured bed threshold.</div>{% endif %}</article>
-<article class="panel"><div class="admin-section-head"><div><h2>Medicine stock alerts</h2><div class="hint">At or below each facility's stock threshold</div></div><span class="status-low">{{ medicine_alerts|length }} alerts</span></div>{% if medicine_alerts %}<div class="alert-list">{% for h in medicine_alerts[:6] %}<div class="alert-row"><span><b>{{ h.name }}</b><br><span class="hint">{{ h.taluka }} · Threshold {{ h.medicine_threshold }}</span></span><strong>{{ h.medicine_stock }} units</strong></div>{% endfor %}</div>{% else %}<div class="alert-ok">No facilities are below their medicine stock thresholds.</div>{% endif %}</article></section>
+<article class="panel"><div class="admin-section-head"><div><h2>Medicine stock alerts</h2><div class="hint">At or below each facility's stock threshold</div></div><span class="status-low">{{ medicine_alerts|length }} alerts</span></div>{% if medicine_alerts %}<div class="alert-list">{% for h in medicine_alerts[:6] %}<div class="alert-row"><span><b>{{ h.medicine_name }}</b><br><span class="hint">{{ h.facility_name }} · {{ h.taluka }} · Threshold {{ h.low_stock_threshold }}</span></span><strong>{{ h.quantity }} units</strong></div>{% endfor %}</div>{% else %}<div class="alert-ok">No facilities are below their medicine stock thresholds.</div>{% endif %}</article></section>
 <section class="panel admin-section"><div class="admin-section-head"><div><h2>Add a facility</h2><div class="hint">All resource values entered here are demonstration values.</div></div></div><form class="formgrid" method="post" action="{{ url_for('add_facility') }}"><label>Facility name<input name="name" required></label><label>Facility type<select name="facility_type"><option>PHC</option><option>District Hospital</option><option>Sub-District Hospital</option><option>Rural Hospital</option><option>Rural/Cottage Hospital</option></select></label><label>Taluka<input name="taluka" required></label><label>Total beds · demo<input type="number" min="0" name="total_beds" value="0" required></label><label>Available beds · demo<input type="number" min="0" name="available_beds" value="0" required></label><label>Medicine stock · demo<input type="number" min="0" name="medicine_stock" value="0" required></label><label>Medicine alert threshold<input type="number" min="0" name="medicine_threshold" value="10" required></label><label>Contact · unverified<input name="phone" value="Not verified"></label><div style="align-self:end"><button class="btn">Add facility</button></div></form></section>
 <section class="panel admin-section"><div class="admin-section-head"><div><h2>Facility records</h2><div class="hint">{{ facilities|length }} matching records · update demo beds and stock</div></div></div><form class="admin-filter" method="get" action="{{ url_for('officials') }}"><input name="q" value="{{ q }}" placeholder="Search facility or taluka"><select name="type"><option value="">All facility types</option>{% for t in types %}<option value="{{ t }}" {% if selected_type==t %}selected{% endif %}>{{ t }}</option>{% endfor %}</select><button class="btn">Filter</button></form>
 <div class="tablewrap" style="margin-top:14px"><table class="admin-table"><thead><tr><th>Facility</th><th>Taluka</th><th>Bed availability</th><th>Medicine stock</th><th>Status</th><th>Manage</th></tr></thead><tbody>{% for h in facilities %}<tr><td><b>{{ h.name }}</b><br><span class="hint">{{ h.facility_type }}</span></td><td>{{ h.taluka }}</td><td><span class="stock-value">{{ h.available_beds }} / {{ h.total_beds }}</span><br><span class="hint">Available / total · demo</span></td><td><form class="stock-form" method="post" action="{{ url_for('update_stock',hid=h.id) }}"><input aria-label="Medicine stock" type="number" min="0" name="medicine_stock" value="{{ h.medicine_stock }}"><input aria-label="Stock alert threshold" type="number" min="0" name="medicine_threshold" value="{{ h.medicine_threshold }}"><button class="btn small">Save</button></form><span class="hint">Stock / threshold · demo</span></td><td>{% if h.available_beds <= bed_threshold or h.medicine_stock <= h.medicine_threshold %}<span class="status-low">Needs attention</span>{% else %}<span class="status-ok">Within thresholds</span>{% endif %}</td><td><div class="actions"><a class="btn light small" href="{{ url_for('edit_facility',hid=h.id) }}">Edit</a><form method="post" action="{{ url_for('delete_facility',hid=h.id) }}" onsubmit="return confirm('Delete this facility?')"><button class="btn small" style="background:#a83232">Delete</button></form></div></td></tr>{% else %}<tr><td colspan="6" class="empty">No facilities match these filters.</td></tr>{% endfor %}</tbody></table></div></section>
@@ -61,6 +61,13 @@ OFFICIALS = r'''
 
 EDIT = r'''
 <section class="panel"><a href="{{ url_for('officials') }}">← Back to officials dashboard</a><div class="admin-kicker" style="margin-top:16px">FACILITY RECORD</div><h1>Edit facility</h1><div class="admin-note">All bed and medicine values are demo data. Updating them does not change real hospital inventory.</div><form class="formgrid" method="post"><label>Facility name<input name="name" value="{{ h.name }}" required></label><label>Facility type<select name="facility_type">{% for t in types %}<option {% if t==h.facility_type %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></label><label>Taluka<input name="taluka" value="{{ h.taluka }}" required></label><label>Total beds · demo<input type="number" min="0" name="total_beds" value="{{ h.total_beds }}" required></label><label>Available beds · demo<input type="number" min="0" name="available_beds" value="{{ h.available_beds }}" required></label><label>Medicine stock · demo<input type="number" min="0" name="medicine_stock" value="{{ h.medicine_stock }}" required></label><label>Medicine alert threshold<input type="number" min="0" name="medicine_threshold" value="{{ h.medicine_threshold }}" required></label><label>Contact · unverified<input name="phone" value="{{ h.phone }}"></label><div><button class="btn">Save changes</button></div></form><p class="hint">Doctor and department entries remain demonstration content.</p></section>
+'''
+
+MEDICINES_PAGE = r'''
+<div class="admin-head"><div><div class="admin-kicker">OFFICIALS PORTAL · INVENTORY</div><h1>Medicine inventory</h1><p class="muted">Manage named medicine stock entries for each facility.</p></div><a class="btn light" href="{{ url_for('officials') }}">← Dashboard</a></div>
+<div class="admin-note"><b>Demo inventory:</b> Every medicine name and quantity shown here is illustrative sample data. This is not connected to real hospital pharmacies or live stock systems.</div>
+<section class="panel admin-section"><h2>Add medicine stock entry</h2><form class="formgrid" method="post"><label>Facility<select name="facility_id" required>{% for f in facilities %}<option value="{{ f.id }}">{{ f.name }} — {{ f.taluka }}</option>{% endfor %}</select></label><label>Medicine name<input name="medicine_name" placeholder="e.g. Sample medicine" required></label><label>Quantity · demo<input type="number" min="0" name="quantity" value="0" required></label><label>Low-stock threshold<input type="number" min="0" name="low_stock_threshold" value="5" required></label><div style="align-self:end"><button class="btn">Add inventory item</button></div></form></section>
+<section class="panel admin-section"><div class="admin-section-head"><div><h2>Inventory records</h2><div class="hint">{{ medicines|length }} medicine entries across facilities</div></div></div><div class="tablewrap"><table><thead><tr><th>Medicine</th><th>Facility</th><th>Quantity · demo</th><th>Threshold</th><th>Status</th><th>Actions</th></tr></thead><tbody>{% for m in medicines %}<tr><td><b>{{ m.medicine_name }}</b></td><td>{{ m.facility_name }}<br><span class="hint">{{ m.taluka }}</span></td><td colspan="2"><form class="stock-form" method="post" action="{{ url_for('update_medicine',mid=m.id) }}"><input aria-label="Quantity" type="number" min="0" name="quantity" value="{{ m.quantity }}"><input aria-label="Low stock threshold" type="number" min="0" name="low_stock_threshold" value="{{ m.low_stock_threshold }}"><button class="btn small">Save</button></form><span class="hint">Quantity / threshold</span></td><td>{% if m.quantity == 0 %}<span class="status-low">Out of stock</span>{% elif m.quantity <= m.low_stock_threshold %}<span class="status-low">Low stock</span>{% else %}<span class="status-ok">In stock</span>{% endif %}</td><td><form method="post" action="{{ url_for('delete_medicine',mid=m.id) }}" onsubmit="return confirm('Delete this medicine entry?')"><button class="btn small" style="background:#a83232">Delete</button></form></td></tr>{% else %}<tr><td colspan="6" class="empty">No medicine entries found.</td></tr>{% endfor %}</tbody></table></div></section>
 '''
 
 
@@ -89,6 +96,11 @@ def init_db():
         c.execute('''CREATE TABLE IF NOT EXISTS doctors(id INTEGER PRIMARY KEY AUTOINCREMENT, facility_id INTEGER NOT NULL, name TEXT NOT NULL, specialization TEXT NOT NULL, department TEXT NOT NULL, timings TEXT NOT NULL, FOREIGN KEY(facility_id) REFERENCES facilities(id) ON DELETE CASCADE)''')
         c.execute('''CREATE TABLE IF NOT EXISTS admin_activity(id INTEGER PRIMARY KEY AUTOINCREMENT, action TEXT NOT NULL, details TEXT NOT NULL, username TEXT NOT NULL, created_at TEXT NOT NULL)''')
         c.execute('''CREATE TABLE IF NOT EXISTS app_settings(setting_key TEXT PRIMARY KEY, setting_value TEXT NOT NULL)''')
+        c.execute('''CREATE TABLE IF NOT EXISTS medicines(
+            id INTEGER PRIMARY KEY AUTOINCREMENT, facility_id INTEGER NOT NULL,
+            medicine_name TEXT NOT NULL, quantity INTEGER NOT NULL DEFAULT 0,
+            low_stock_threshold INTEGER NOT NULL DEFAULT 5, updated_at TEXT NOT NULL,
+            FOREIGN KEY(facility_id) REFERENCES facilities(id) ON DELETE CASCADE)''')
         c.execute("INSERT OR IGNORE INTO app_settings(setting_key,setting_value) VALUES('bed_threshold','3')")
         columns = {row[1] for row in c.execute('PRAGMA table_info(facilities)').fetchall()}
         if 'medicine_threshold' not in columns:
@@ -109,7 +121,12 @@ def init_db():
                     c.execute('INSERT INTO departments(facility_id,name) VALUES(?,?)',(f['id'],d))
                 c.execute('INSERT INTO doctors(facility_id,name,specialization,department,timings) VALUES(?,?,?,?,?)',(f['id'],'Sample Doctor A','General Physician','General Medicine','Sample: 9:00 AM–1:00 PM'))
                 c.execute('INSERT INTO doctors(facility_id,name,specialization,department,timings) VALUES(?,?,?,?,?)',(f['id'],'Sample Doctor B','Medical Officer','Maternal & Child Health' if f['facility_type']=='PHC' else 'Emergency','Sample: 2:00 PM–5:00 PM'))
-
+        if c.execute('SELECT COUNT(*) FROM medicines').fetchone()[0] == 0:
+            sample_medicines = [('Paracetamol tablets (demo)', 30, 10), ('ORS sachets (demo)', 20, 8), ('Amoxicillin capsules (demo)', 15, 5)]
+            for facility in c.execute('SELECT id FROM facilities').fetchall():
+                for medicine_name, quantity, threshold in sample_medicines:
+                    c.execute('INSERT INTO medicines(facility_id,medicine_name,quantity,low_stock_threshold,updated_at) VALUES(?,?,?,?,?)',
+                              (facility['id'], medicine_name, quantity, threshold, 'Sample data — not live'))
 
 def log_activity(action, details):
     with connect() as c:
@@ -206,7 +223,7 @@ def officials():
         facilities = c.execute(sql, args).fetchall()
         summary = c.execute('SELECT COUNT(*) count,COALESCE(SUM(total_beds),0) total,COALESCE(SUM(available_beds),0) available,COALESCE(SUM(total_beds-available_beds),0) occupied,SUM(CASE WHEN facility_type="PHC" THEN 1 ELSE 0 END) phcs FROM facilities').fetchone()
         bed_alerts = c.execute('SELECT * FROM facilities WHERE available_beds<=? ORDER BY available_beds ASC LIMIT 20', (bed_threshold,)).fetchall()
-        medicine_alerts = c.execute('SELECT * FROM facilities WHERE medicine_stock<=medicine_threshold ORDER BY medicine_stock ASC LIMIT 20').fetchall()
+        medicine_alerts = c.execute('SELECT m.*,f.name facility_name,f.taluka FROM medicines m JOIN facilities f ON f.id=m.facility_id WHERE m.quantity<=m.low_stock_threshold ORDER BY m.quantity ASC LIMIT 20').fetchall()
         activity = c.execute('SELECT * FROM admin_activity ORDER BY id DESC LIMIT 8').fetchall()
         types = [r[0] for r in c.execute('SELECT DISTINCT facility_type FROM facilities ORDER BY facility_type').fetchall()]
     return page('Officials dashboard', OFFICIALS, facilities=facilities, summary=summary,
@@ -312,6 +329,67 @@ def update_settings():
     except (TypeError, ValueError):
         flash('Enter a non-negative whole number for the bed threshold.', 'error')
     return redirect(url_for('officials'))
+
+
+@app.route('/officials/medicines', methods=['GET', 'POST'])
+@officials_required
+def medicine_inventory():
+    if request.method == 'POST':
+        try:
+            facility_id = int(request.form.get('facility_id', '0'))
+            medicine_name = request.form.get('medicine_name', '').strip()
+            quantity = int(request.form.get('quantity', '0'))
+            threshold = int(request.form.get('low_stock_threshold', '5'))
+            if not medicine_name or min(facility_id, quantity, threshold) < 0:
+                raise ValueError
+            with connect() as c:
+                facility = c.execute('SELECT name FROM facilities WHERE id=?', (facility_id,)).fetchone()
+                if not facility:
+                    raise ValueError
+                c.execute('INSERT INTO medicines(facility_id,medicine_name,quantity,low_stock_threshold,updated_at) VALUES(?,?,?,?,?)',
+                          (facility_id, medicine_name, quantity, threshold, datetime.now().strftime('%d %b %Y, %I:%M %p')))
+            log_activity('Medicine entry added', medicine_name + ' · ' + facility['name'] + ' (demo)')
+            flash('Medicine inventory entry added. Values are demo data.')
+        except (TypeError, ValueError):
+            flash('Select a facility and enter valid non-negative values.', 'error')
+        return redirect(url_for('medicine_inventory'))
+    with connect() as c:
+        facilities = c.execute('SELECT id,name,taluka FROM facilities ORDER BY name').fetchall()
+        medicines = c.execute('SELECT m.*,f.name facility_name,f.taluka FROM medicines m JOIN facilities f ON f.id=m.facility_id ORDER BY f.name,m.medicine_name').fetchall()
+    return page('Medicine inventory', MEDICINES_PAGE, facilities=facilities, medicines=medicines)
+
+
+@app.route('/officials/medicines/update/<int:mid>', methods=['POST'])
+@officials_required
+def update_medicine(mid):
+    try:
+        quantity = int(request.form.get('quantity', '0'))
+        threshold = int(request.form.get('low_stock_threshold', '5'))
+        if min(quantity, threshold) < 0:
+            raise ValueError
+        with connect() as c:
+            medicine = c.execute('SELECT medicine_name FROM medicines WHERE id=?', (mid,)).fetchone()
+            if not medicine:
+                abort(404)
+            c.execute('UPDATE medicines SET quantity=?,low_stock_threshold=?,updated_at=? WHERE id=?',
+                      (quantity, threshold, datetime.now().strftime('%d %b %Y, %I:%M %p'), mid))
+        log_activity('Medicine quantity updated', medicine['medicine_name'] + ' · ' + str(quantity) + ' units (demo)')
+        flash('Medicine quantity and threshold updated.')
+    except (TypeError, ValueError):
+        flash('Quantity and threshold must be non-negative whole numbers.', 'error')
+    return redirect(url_for('medicine_inventory'))
+
+
+@app.route('/officials/medicines/delete/<int:mid>', methods=['POST'])
+@officials_required
+def delete_medicine(mid):
+    with connect() as c:
+        medicine = c.execute('SELECT medicine_name FROM medicines WHERE id=?', (mid,)).fetchone()
+        c.execute('DELETE FROM medicines WHERE id=?', (mid,))
+    if medicine:
+        log_activity('Medicine entry deleted', medicine['medicine_name'])
+        flash('Medicine inventory entry deleted.')
+    return redirect(url_for('medicine_inventory'))
 
 
 @app.errorhandler(404)
