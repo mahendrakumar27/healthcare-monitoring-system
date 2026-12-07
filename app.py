@@ -257,7 +257,7 @@ def edit_facility(hid):
                 values = form_facility()
                 c.execute('UPDATE facilities SET name=?,facility_type=?,taluka=?,total_beds=?,available_beds=?,medicine_stock=?,medicine_threshold=?,phone=?,updated_at=? WHERE id=?',values[:7] + (values[7], datetime.now().strftime('%d %b %Y, %I:%M %p'), hid))
                 flash('Facility updated. Resource values remain demo data.')
-                log_activity('Facility updated', values[0] + ' · ' + values[2])
+                c.execute('INSERT INTO admin_activity(action,details,username,created_at) VALUES(?,?,?,?)', ('Facility updated', values[0] + ' · ' + values[2], session.get('username', ADMIN_USERNAME), datetime.now().strftime('%d %b %Y, %I:%M %p')))
                 return redirect(url_for('officials'))
             except (ValueError, TypeError):
                 flash('Please enter valid details. Available beds must not exceed total beds.','error')
