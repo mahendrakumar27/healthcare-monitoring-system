@@ -7,7 +7,12 @@ A Flask + SQLite prototype with a public directory of government healthcare faci
 - 80+ PHC names and talukas seeded from the Zilla Parishad Satara PHC directory, plus a small number of government hospital entries.
 - Facility details page with sample bed counts, services, departments, doctor names/specializations, opening hours, emergency status, medicine status, and map search link.
 - Doctors' phone numbers are not displayed.
-- Officials login and facility add/edit/delete tools.
+- Modern officials dashboard with facility totals, bed capacity, available/occupied bed summaries, and PHC counts.
+- Search and filter facility records by name, taluka, and facility type.
+- Admin controls for total/available beds and medicine stock, with per-facility medicine warning thresholds.
+- Configurable low-bed warning threshold and simulated bed/medicine stock alerts.
+- Recent admin activity log for facility, stock, and threshold changes.
+- Existing facility add/edit/delete tools retained.
 - SQLite database created automatically as `healthcare.db`.
 
 ## Important data note
@@ -34,11 +39,13 @@ The added hospital entries and all resource details (beds, staff, medicines, hou
    ```
 7. Open http://127.0.0.1:5000 in your browser.
 
-## Demo officials login
-- Username: `admin`
-- Password: `admin123`
+## Officials dashboard configuration
+For local classroom testing, the application currently has fallback demo credentials configured in `app.py`. Do not rely on those fallback values for a public deployment. Set strong, unique environment variables `SECRET_KEY`, `ADMIN_USERNAME`, and `ADMIN_PASSWORD` in the hosting service before deployment, use HTTPS, and run behind a production WSGI server. Never commit real credentials to this repository.
 
-For any deployment beyond a classroom demo, set environment variables `SECRET_KEY`, `ADMIN_USERNAME`, and `ADMIN_PASSWORD`; use a proper authentication system and HTTPS. Do not expose the development server publicly.
+The admin dashboard's alerts are threshold-based demonstrations using manually maintained sample values. They are not connected to hospital inventory systems and must not be interpreted as live operational alerts.
+
+## Database update note
+Existing SQLite databases are upgraded automatically at startup with medicine alert thresholds, dashboard settings, and admin activity-log tables. Existing facility records are preserved.
 
 ## Reset the sample database
 Stop the app, delete `healthcare.db`, and run `python app.py` again. The database and sample rows will be recreated automatically.
